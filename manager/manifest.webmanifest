@@ -7,11 +7,26 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#4b1d6e",
+  "background_color": "#ffffff",
   "theme_color": "#4b1d6e",
   "icons": [
-    { "src": "../icons/manager-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "../icons/manager-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "../icons/manager-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "../icons/manager-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/manager-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/manager-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
