@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOC Manager</title>
+<meta name="theme-color" content="#4b1d6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/manager-192.png">
+<link rel="apple-touch-icon" href="../icons/manager-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HOC Manager">
+<style>
+  html,body{margin:0;height:100%;background:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#4b1d6e;color:#fff;font-weight:600;transition:opacity .3s}
+  #loading img{width:96px;height:96px;border-radius:22px}
+  #loading.hide{opacity:0;pointer-events:none}
+  #offline{display:none;position:fixed;inset:0;background:#fff;color:#333;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center}
+  #offline button,#bar button.go{background:#4b1d6e;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;font-weight:600}
+  #bar{display:none;position:fixed;left:0;right:0;bottom:0;background:#fafafa;border-top:1px solid #ddd;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-items:center;gap:12px;box-shadow:0 -2px 8px rgba(0,0,0,.08);z-index:5}
+  #bar img{width:44px;height:44px;border-radius:10px}
+  #bar .txt{flex:1;font-size:16px;color:#222}
+  #bar .x{background:none;border:0;font-size:22px;color:#888;padding:4px 8px}
+</style>
+</head>
+<body>
+<div id="loading"><img src="../icons/manager-192.png" alt=""><div>HOC Manager</div><div style="font-weight:400;font-size:14px;opacity:.85">Loading…</div></div>
+<div id="offline"><div style="font-size:18px;font-weight:600">No internet connection</div><div>Connect to the internet and try again.</div><button onclick="location.reload()">Try again</button></div>
+<iframe id="app" title="HOC Manager" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div id="bar"><img src="../icons/manager-192.png" alt=""><div class="txt" id="barTxt">Add to your Home Screen</div><button class="go" id="installBtn">Install</button><button class="x" id="closeBtn" aria-label="Close">✕</button></div>
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwm0HNkRQbxlEOAGZSNZ5Y3VWh8tun3bVERzRsSb_CPmlEP0ZGg08rSd2khvgOTLE1R/exec?view=manager';
+  var frame = document.getElementById('app'), loading = document.getElementById('loading');
+  function start() {
+    if (!navigator.onLine) { document.getElementById('offline').style.display = 'flex'; loading.classList.add('hide'); return; }
+    frame.src = APP_URL;
+  }
+  frame.addEventListener('load', function () { loading.classList.add('hide'); });
+  setTimeout(function () { loading.classList.add('hide'); }, 12000);
+  start();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // Install banner, like other web apps: shown only in the browser, not once installed.
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var bar = document.getElementById('bar'), deferred = null;
+  var dismissed = sessionStorage.getItem('hocInstallClosed');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (!standalone && !dismissed) bar.style.display = 'flex';
+  });
+  document.getElementById('installBtn').onclick = function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; bar.style.display = 'none'; }); }
+    else bar.style.display = 'none';
+  };
+  document.getElementById('closeBtn').onclick = function () { bar.style.display = 'none'; sessionStorage.setItem('hocInstallClosed', '1'); };
+  window.addEventListener('appinstalled', function () { bar.style.display = 'none'; });
+  // iPhone has no install prompt: show how to add it from Safari's Share menu.
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !standalone && !dismissed) {
+    document.getElementById('barTxt').innerHTML = 'Tap <b>Share</b> then <b>Add to Home Screen</b>';
+    document.getElementById('installBtn').style.display = 'none';
+    bar.style.display = 'flex';
+  }
+</script>
+</body>
+</html>
