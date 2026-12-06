@@ -41,6 +41,23 @@
   setTimeout(function () { loading.classList.add('hide'); }, 12000);
   start();
 
+  // Keep logins on this phone: the app inside asks for and saves its login here,
+  // because storage inside an embedded Google page may be cleared by the browser.
+  window.addEventListener('message', function (e) {
+    try {
+      if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+      var d = e.data || {}, P = 'hocapp.';
+      if (d.hocStoreGet) {
+        var all = {};
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(P) === 0) all[k.slice(P.length)] = localStorage.getItem(k); }
+        e.source.postMessage({ hocStoreAll: all }, e.origin);
+      } else if (d.hocStore && typeof d.k === 'string' && d.k.length < 40) {
+        if (d.v === null) localStorage.removeItem(P + d.k); else localStorage.setItem(P + d.k, String(d.v).slice(0, 2000));
+      }
+    } catch (x) {}
+  });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
   // Install banner, like other web apps: shown only in the browser, not once installed.
